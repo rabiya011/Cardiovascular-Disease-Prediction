@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#31483e">
+  <title>CardioCare · Model Performance</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  {% if metrics %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>{% endif %}
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="{{ url_for('home') }}" aria-label="CardioCare dashboard">
+        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27S4 20 4 11.7A6.2 6.2 0 0 1 16 9.2a6.2 6.2 0 0 1 12 2.5C28 20 16 27 16 27Z"/><path d="M7.5 16h5l2-4 3.1 8 2.2-4h4.7"/></svg></span>
+        <span class="brand-copy"><strong>Cardio<span>Care</span></strong><small>HEALTH ANALYTICS</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <a class="nav-link" href="{{ url_for('home') }}"><span class="nav-icon">▦</span>Dashboard</a>
+        <a class="nav-link" href="{{ url_for('prediction') }}"><span class="nav-icon">✚</span>Prediction</a>
+        <a class="nav-link" href="{{ url_for('analytics') }}"><span class="nav-icon">⌁</span>Analytics</a>
+        <a class="nav-link active" href="{{ url_for('model_performance') }}" aria-current="page"><span class="nav-icon">◫</span>Model Performance</a>
+        <a class="nav-link" href="{{ url_for('about') }}"><span class="nav-icon">ⓘ</span>About</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="secure-badge"><span class="secure-icon">✓</span><div><strong>Privacy first</strong><small>Holdout evaluation</small></div></div>
+        <div class="sidebar-foot">CARDIOCARE <span>•</span> PROJECT DASHBOARD</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong>Model Performance</strong></div>
+        <div class="topbar-right"><span class="topbar-date" id="todayDate"></span><span class="profile-name">Workspace</span><div class="avatar" aria-label="CardioCare profile">CC</div></div>
+      </header>
+
+      <div class="content performance-content">
+        <section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> EVALUATION REPORT</div><h1>Model Performance</h1><p>Held-out evaluation of the saved cardiovascular classifier.</p></div>
+          {% if dataset_name %}<div class="dataset-chip"><span class="dataset-dot"></span>{{ dataset_name }}</div>{% endif %}
+        </section>
+
+        <section class="evaluation-method"><span class="method-icon">◫</span><div><h2>How this model was evaluated</h2><p>Metrics use the existing saved model on a stratified 20% test split (random_state=42). Age is converted from days to years and the id column is excluded. The model is not retrained or refit.</p><span class="method-detail">Positive class: cardio = 1 · Test records: {% if metrics %}{{ '{:,}'.format(metrics.test_records) }}{% else %}unavailable{% endif %}</span></div></section>
+
+        {% if evaluation_error %}
+        <section class="evaluation-error" role="status"><span class="error-symbol">!</span><div><strong>Evaluation metrics unavailable</strong><p>{{ evaluation_error }}</p><p class="error-help">No metric values are displayed until the saved model can be loaded and evaluated against the held-out test split. The model artifact has not been modified.</p></div></section>
+        {% endif %}
+
+        {% if metrics %}
+        <section class="performance-metrics" aria-label="Evaluation summary metrics">
+          <article class="performance-metric-card"><div class="metric-card-head"><span>Accuracy</span><span class="metric-icon">✓</span></div><strong>{{ '%.2f'|format(metrics.accuracy * 100) }}<small>%</small></strong><p>Correct predictions overall</p></article>
+          <article class="performance-metric-card"><div class="metric-card-head"><span>Precision</span><span class="metric-icon">◎</span></div><strong>{{ '%.2f'|format(metrics.precision * 100) }}<small>%</small></strong><p>Positive predictions that were correct</p></article>
+          <article class="performance-metric-card"><div class="metric-card-head"><span>Recall</span><span class="metric-icon">↗</span></div><strong>{{ '%.2f'|format(metrics.recall * 100) }}<small>%</small></strong><p>Positive cases correctly identified</p></article>
+          <article class="performance-metric-card"><div class="metric-card-head"><span>F1-score</span><span class="metric-icon">◉</span></div><strong>{{ '%.2f'|format(metrics.f1 * 100) }}<small>%</small></strong><p>Balance of precision and recall</p></article>
+          {% if metrics.roc_auc is not none %}<article class="performance-metric-card"><div class="metric-card-head"><span>ROC-AUC</span><span class="metric-icon">⌁</span></div><strong>{{ '%.4f'|format(metrics.roc_auc) }}</strong><p>Computed from {{ metrics.roc_auc_method }}</p></article>{% endif %}
+        </section>
+
+        <section class="performance-grid">
+          <article class="performance-panel confusion-panel"><div class="panel-heading"><div><h3>Confusion matrix</h3><p>Actual class compared with model prediction</p></div><span class="panel-icon">▦</span></div>
+            {% set matrix = metrics.confusion_matrix %}{% set largest = [matrix[0][0], matrix[0][1], matrix[1][0], matrix[1][1]]|max %}
+            <div class="matrix-wrap"><table class="confusion-matrix"><caption>Counts on the held-out test set</caption><thead><tr><th scope="col"></th><th scope="col" colspan="2">Predicted class</th></tr><tr><th scope="col">Actual class</th><th scope="col">No disease (0)</th><th scope="col">Disease present (1)</th></tr></thead><tbody>
+              <tr><th scope="row">No disease (0)</th><td class="matrix-cell true-negative" style="background-color:rgba(128,158,133,{{ 0.18 + 0.62 * (matrix[0][0] / largest) if largest else 0.18 }})"><strong>{{ '{:,}'.format(matrix[0][0]) }}</strong><small>True negative</small></td><td class="matrix-cell false-positive" style="background-color:rgba(199,169,143,{{ 0.18 + 0.62 * (matrix[0][1] / largest) if largest else 0.18 }})"><strong>{{ '{:,}'.format(matrix[0][1]) }}</strong><small>False positive</small></td></tr>
+              <tr><th scope="row">Disease present (1)</th><td class="matrix-cell false-negative" style="background-color:rgba(199,169,143,{{ 0.18 + 0.62 * (matrix[1][0] / largest) if largest else 0.18 }})"><strong>{{ '{:,}'.format(matrix[1][0]) }}</strong><small>False negative</small></td><td class="matrix-cell true-positive" style="background-color:rgba(128,158,133,{{ 0.18 + 0.62 * (matrix[1][1] / largest) if largest else 0.18 }})"><strong>{{ '{:,}'.format(matrix[1][1]) }}</strong><small>True positive</small></td></tr>
+            </tbody></table></div>
+          </article>
+          <article class="performance-panel metrics-chart-panel"><div class="panel-heading"><div><h3>Classification metrics</h3><p>Scores for the positive class (cardio = 1)</p></div><span class="panel-icon">▥</span></div><div class="performance-chart-wrap"><canvas id="metricsChart" aria-label="Bar chart comparing accuracy, precision, recall, and F1-score"></canvas></div></article>
+        </section>
+
+        <section class="performance-panel class-report-panel"><div class="panel-heading"><div><h3>Classification report</h3><p>Per-class scores and test support</p></div><span class="panel-icon">☷</span></div>
+          <div class="table-scroll"><table class="report-table"><thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1-score</th><th>Support</th></tr></thead><tbody>{% for class_name, values in metrics.class_report.items() %}<tr><th>{{ class_name }}</th><td>{{ '%.3f'|format(values.precision) }}</td><td>{{ '%.3f'|format(values.recall) }}</td><td>{{ '%.3f'|format(values.f1) }}</td><td>{{ '{:,}'.format(values.support) }}</td></tr>{% endfor %}</tbody></table></div>
+        </section>
+
+        <section class="interpretation-panel"><div class="interpretation-mark">i</div><div><h2>How to interpret these results</h2><p>Accuracy summarizes all test predictions. Precision describes the share of predicted disease cases that are labeled positive in the dataset, while recall describes the share of dataset-positive cases the model found. The F1-score combines precision and recall. The confusion matrix shows correct and incorrect counts for each class.</p><p class="interpretation-caution">These are technical results on one dataset split. They do not establish clinical validity, do not prove causation, and must not be used as medical advice. This is an educational student project, not a clinically validated diagnostic system.</p></div></section>
+        {% endif %}
+        <footer class="page-footer"><span>CardioCare Analytics</span><span>Educational evaluation · not a diagnostic tool</span></footer>
+      </div>
+    </main>
+  </div>
+  {% if metrics %}<script id="metric-data" type="application/json">{{ {"accuracy": metrics.accuracy, "precision": metrics.precision, "recall": metrics.recall, "f1": metrics.f1}|tojson }}</script>{% endif %}
+  <script>
+    {% if metrics %}
+    document.addEventListener('DOMContentLoaded', () => {
+      const values = JSON.parse(document.getElementById('metric-data').textContent);
+      new Chart(document.getElementById('metricsChart'), { type: 'bar', data: { labels: ['Accuracy', 'Precision', 'Recall', 'F1-score'], datasets: [{ data: [values.accuracy, values.precision, values.recall, values.f1], backgroundColor: ['#78947e', '#8da796', '#a0b9a5', '#587565'], borderRadius: 6, maxBarThickness: 46 }] }, options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { label: context => `${(context.raw * 100).toFixed(1)}%` } } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 9 } } }, y: { min: 0, max: 1, grid: { color: '#edf0e9' }, ticks: { stepSize: .2, callback: value => `${Math.round(value * 100)}%`, font: { size: 9 } } } } } });
+    });
+    {% endif %}
+  </script>
+</body>
+</html>

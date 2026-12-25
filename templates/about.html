@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#31483e">
+  <title>CardioCare · About</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="{{ url_for('home') }}" aria-label="CardioCare dashboard">
+        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27S4 20 4 11.7A6.2 6.2 0 0 1 16 9.2a6.2 6.2 0 0 1 12 2.5C28 20 16 27 16 27Z"/><path d="M7.5 16h5l2-4 3.1 8 2.2-4h4.7"/></svg></span>
+        <span class="brand-copy"><strong>Cardio<span>Care</span></strong><small>HEALTH ANALYTICS</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <a class="nav-link" href="{{ url_for('home') }}"><span class="nav-icon">▦</span>Dashboard</a>
+        <a class="nav-link" href="{{ url_for('prediction') }}"><span class="nav-icon">✚</span>Prediction</a>
+        <a class="nav-link" href="{{ url_for('analytics') }}"><span class="nav-icon">⌁</span>Analytics</a>
+        <a class="nav-link" href="{{ url_for('model_performance') }}"><span class="nav-icon">◫</span>Model Performance</a>
+        <a class="nav-link active" href="{{ url_for('about') }}" aria-current="page"><span class="nav-icon">ⓘ</span>About</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="secure-badge"><span class="secure-icon">✓</span><div><strong>Privacy first</strong><small>Educational project</small></div></div>
+        <div class="sidebar-foot">CARDIOCARE <span>•</span> PROJECT DASHBOARD</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong>About</strong></div>
+        <div class="topbar-right"><span class="topbar-date" id="todayDate"></span><span class="profile-name">Workspace</span><div class="avatar" aria-label="CardioCare profile">CC</div></div>
+      </header>
+
+      <div class="content about-content">
+        <section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> PROJECT DOCUMENTATION</div><h1>Cardiovascular Disease Prediction System</h1><p>Project overview, methodology, tools, and current limitations.</p></div></section>
+
+        <section class="about-hero"><div class="about-hero-copy"><span class="about-kicker"><span>✦</span> CARDIOCARE · STUDENT PROJECT</span><h2>Making model workflows easier to explore.</h2><p>This application brings cardiovascular dataset exploration, a saved-model prediction form, and model evaluation tools together in one responsive dashboard.</p></div><div class="about-hero-art" aria-hidden="true"><div class="about-ring ring-a"></div><div class="about-ring ring-b"></div><div class="about-heart">♡</div><span class="about-pulse"></span></div></section>
+
+        <section class="about-section-grid">
+          <article class="about-card about-wide"><div class="about-card-heading"><span class="about-card-icon">⌖</span><div><span class="about-card-kicker">01 · OVERVIEW</span><h2>Project overview</h2></div></div><p>Cardiovascular Disease Prediction System is an educational machine learning project built around the cardiovascular disease dataset. It provides a dashboard for aggregate data visualization and a web interface for exploring predictions made by the existing trained classifier.</p><p>The application separates data exploration, individual model inference, and holdout evaluation so each part of the workflow can be reviewed independently.</p></article>
+          <article class="about-card"><div class="about-card-heading"><span class="about-card-icon">◎</span><div><span class="about-card-kicker">02 · OBJECTIVE</span><h2>Project objective</h2></div></div><p>Explore how health and lifestyle variables can be used as inputs to a machine learning classification workflow for the dataset’s cardiovascular disease label.</p><div class="objective-note"><span>→</span> Support learning about data preparation, model evaluation, and responsible interpretation.</div></article>
+          <article class="about-card"><div class="about-card-heading"><span class="about-card-icon">▤</span><div><span class="about-card-kicker">03 · DATA</span><h2>Dataset description</h2></div></div><p>The project dataset, <code>cardio_train (1).csv</code>, contains a target column named <code>cardio</code> and features for age, gender, height, weight, blood pressure, cholesterol, glucose, smoking, alcohol consumption, and physical activity. The source also contains an identifier column.</p><p>Age is stored in days in the source dataset and converted to years for model workflows. The analytics page presents aggregated distributions and does not display individual records.</p></article>
+
+          <article class="about-card"><div class="about-card-heading"><span class="about-card-icon">⌘</span><div><span class="about-card-kicker">04 · TECHNOLOGY</span><h2>Technologies used</h2></div></div><div class="technology-list"><span>Python</span><span>Flask</span><span>pandas</span><span>NumPy</span><span>scikit-learn</span><span>joblib</span><span>HTML</span><span>CSS</span><span>JavaScript</span><span>Chart.js</span></div><p class="small-note">Chart.js renders aggregate dataset visualizations in the browser.</p></article>
+          <article class="about-card algorithm-card"><div class="about-card-heading"><span class="about-card-icon">⟡</span><div><span class="about-card-kicker">05 · MODEL EXPLORATION</span><h2>Machine learning algorithms</h2></div></div><p class="card-intro">Algorithms implemented for project experimentation:</p><ol class="algorithm-list"><li><span>01</span>Logistic Regression</li><li><span>02</span>K-Nearest Neighbors (KNN)</li><li><span>03</span>Decision Tree</li><li><span>04</span>Random Forest</li><li><span>05</span>Support Vector Machine (Linear SVC)</li><li><span>06</span>Extra Trees</li><li><span>07</span>Histogram Gradient Boosting</li></ol><p class="small-note">The deployed prediction workflow uses the existing saved model file. This page does not imply that all listed models are currently loaded by the app.</p></article>
+
+          <article class="about-card about-wide"><div class="about-card-heading"><span class="about-card-icon">◫</span><div><span class="about-card-kicker">06 · METHODOLOGY</span><h2>Model training and evaluation</h2></div></div><div class="method-steps"><div><span class="step-index">1</span><div><strong>Prepare the data</strong><p>Use <code>cardio</code> as the target, remove <code>id</code>, and convert age from days to years with <code>(age / 365.25).round(1)</code>.</p></div></div><div><span class="step-index">2</span><div><strong>Create a held-out split</strong><p>Split the dataset into 80% training and 20% test partitions with <code>random_state=42</code> and stratification by the target.</p></div></div><div><span class="step-index">3</span><div><strong>Evaluate the saved estimator</strong><p>Calculate classification metrics on the test partition. The model performance page does not refit the saved estimator; ROC-AUC is included only when the model provides a suitable score.</p></div></div></div><div class="method-status"><span>Verified compatibility</span><p>The saved estimator loads without aliases in the isolated model-compatibility environment using scikit-learn <code>1.6.1</code>. The project's original virtual environment remains unchanged.</p></div></article>
+
+          <article class="about-card"><div class="about-card-heading"><span class="about-card-icon">△</span><div><span class="about-card-kicker">07 · LIMITATIONS</span><h2>Limitations</h2></div></div><ul class="plain-list"><li>The project depends on the source dataset and the Python dependencies used to save the model.</li><li>Dataset patterns and model outputs may not generalize beyond the data used in the project.</li><li>Model predictions are not clinical assessments and do not establish cause and effect.</li></ul></article>
+          <article class="about-card"><div class="about-card-heading"><span class="about-card-icon">↗</span><div><span class="about-card-kicker">08 · NEXT STEPS</span><h2>Future improvements</h2></div></div><ul class="plain-list"><li>Restore and document the saved model’s required dependencies.</li><li>Validate the workflow on appropriate external datasets.</li><li>Add clearer model documentation, version tracking, and input monitoring.</li><li>Improve accessibility and add user guidance for interpreting outputs.</li></ul></article>
+        </section>
+
+        <section class="about-disclaimer"><span class="disclaimer-icon">!</span><div><strong>Educational-use disclaimer</strong><p>This is a student project for educational purposes only. It is not clinically validated, does not provide a medical diagnosis, and must not be used to make healthcare decisions. Consult a qualified healthcare professional for medical advice.</p></div></section>
+        <footer class="page-footer"><span>CardioCare Analytics</span><span>Project information · educational use only</span></footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>

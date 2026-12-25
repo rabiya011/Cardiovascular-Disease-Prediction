@@ -1,0 +1,51 @@
+# Python environments
+venv/
+.venv/
+.venv-model-compat/
+
+# Python bytecode and caches
+__pycache__/
+*.pyc
+*.pyo
+
+# Test and coverage outputs
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local environment files
+.env
+.env.*
+!.env.example
+
+# Editors
+.vscode/
+.idea/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Logs and temporary files
+*.log
+*.tmp
+*.bak
+temp/
+tmp/
+
+# Temporary model and CSV files
+*.tmp.pkl
+*.temp.pkl
+*.bak.pkl
+*.tmp.joblib
+*.temp.joblib
+*.bak.joblib
+*.tmp.csv
+*.temp.csv
+*.bak.csv
+~*.pkl
+~*.csv
+
+# Private project artifacts
+models/cardio_model.pkl
+cardio_train (1).csv

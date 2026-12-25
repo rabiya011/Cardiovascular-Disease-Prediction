@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#31483e">
+  <title>CardioCare · Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+  {% if summary %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" defer></script>{% endif %}
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="{{ url_for('home') }}" aria-label="CardioCare dashboard">
+        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27S4 20 4 11.7A6.2 6.2 0 0 1 16 9.2a6.2 6.2 0 0 1 12 2.5C28 20 16 27 16 27Z"/><path d="M7.5 16h5l2-4 3.1 8 2.2-4h4.7"/></svg></span>
+        <span class="brand-copy"><strong>Cardio<span>Care</span></strong><small>HEALTH ANALYTICS</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <a class="nav-link" href="{{ url_for('home') }}"><span class="nav-icon">▦</span>Dashboard</a>
+        <a class="nav-link" href="{{ url_for('prediction') }}"><span class="nav-icon">✚</span>Prediction</a>
+        <a class="nav-link active" href="{{ url_for('analytics') }}" aria-current="page"><span class="nav-icon">⌁</span>Analytics</a>
+        <a class="nav-link" href="{{ url_for('model_performance') }}"><span class="nav-icon">◫</span>Model Performance</a>
+        <a class="nav-link" href="{{ url_for('about') }}"><span class="nav-icon">ⓘ</span>About</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="secure-badge"><span class="secure-icon">✓</span><div><strong>Privacy first</strong><small>Aggregate data only</small></div></div>
+        <div class="sidebar-foot">CARDIOCARE <span>•</span> PROJECT DASHBOARD</div>
+      </div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong>Analytics</strong></div>
+        <div class="topbar-right"><span class="topbar-date" id="todayDate"></span><span class="profile-name">Workspace</span><div class="avatar" aria-label="CardioCare profile">CC</div></div>
+      </header>
+
+      <div class="content analytics-content">
+        <section class="page-heading"><div><div class="eyebrow"><span class="eyebrow-line"></span> DATA EXPLORER</div><h1>Cardiovascular analytics</h1><p>Explore aggregate patterns in the source dataset.</p></div>
+          {% if dataset_name %}<div class="dataset-chip"><span class="dataset-dot"></span>{{ dataset_name }}</div>{% endif %}
+        </section>
+
+        {% if data_error %}
+        <section class="dataset-empty" role="status"><div class="empty-icon">▤</div><div><span class="empty-kicker">ANALYTICS UNAVAILABLE</span><h2>Connect the cardiovascular dataset</h2><p>{{ data_error }}</p><p class="empty-hint">Place the CSV in the project root, beside <code>app.py</code>. The file may use a semicolon (<code>;</code>) or comma separator. No patient-level records are shown here.</p></div></section>
+        {% else %}
+        <section class="stats-grid analytics-stats" aria-label="Dataset summary">
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon records">▤</span><span class="stat-tag neutral">Source dataset</span></div><p class="stat-label">Dataset records</p><div class="stat-value">{{ '{:,}'.format(summary.records) }}</div><p class="stat-foot">Aggregate count from the loaded CSV</p></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon models">♥</span><span class="stat-tag neutral">Cardio = 1</span></div><p class="stat-label">Disease-positive records</p><div class="stat-value">{{ '{:,}'.format(summary.disease_cases) }}</div><p class="stat-foot">Count in the dataset target column</p></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon selected">⌁</span><span class="stat-tag neutral">{% if evaluation_file_exists %}File detected{% else %}Not available{% endif %}</span></div><p class="stat-label">Saved evaluation results</p><div class="stat-value model-name">{% if evaluation_file_exists %}Review file{% else %}Not connected{% endif %}</div><p class="stat-foot">No accuracy or model score is inferred from dataset charts</p></article>
+        </section>
+
+        <div class="analytics-section-heading"><div><h2>Dataset distributions</h2><p>Counts are calculated from the CSV each time this page loads.</p></div><span class="aggregate-label">Aggregate only · no patient rows</span></div>
+        <section class="analytics-charts-grid" aria-label="Dataset distributions">
+          <article class="chart-panel"><div class="panel-heading"><div><h3>Cardiovascular disease cases</h3><p>Target class distribution</p></div><span class="panel-icon">◔</span></div><div class="chart-box chart-box-donut"><canvas id="diseaseChart" aria-label="Counts of cardiovascular disease target classes"></canvas></div></article>
+          <article class="chart-panel"><div class="panel-heading"><div><h3>Age distribution</h3><p>{{ summary.age_note }} · binned counts</p></div><span class="panel-icon">⌁</span></div><div class="chart-box"><canvas id="ageChart" aria-label="Age distribution histogram"></canvas></div></article>
+          <article class="chart-panel"><div class="panel-heading"><div><h3>Gender distribution</h3><p>Dataset category encodings</p></div><span class="panel-icon">◉</span></div><div class="chart-box chart-box-donut"><canvas id="genderChart" aria-label="Counts by gender encoding"></canvas></div></article>
+          <article class="chart-panel"><div class="panel-heading"><div><h3>Cholesterol levels</h3><p>Dataset category encodings</p></div><span class="panel-icon">▥</span></div><div class="chart-box"><canvas id="cholesterolChart" aria-label="Counts by cholesterol level"></canvas></div></article>
+          <article class="chart-panel"><div class="panel-heading"><div><h3>Glucose levels</h3><p>Dataset category encodings</p></div><span class="panel-icon">▥</span></div><div class="chart-box"><canvas id="glucoseChart" aria-label="Counts by glucose level"></canvas></div></article>
+          <article class="chart-panel"><div class="panel-heading"><div><h3>Blood pressure distribution</h3><p>Histogram · dataset units</p></div><span class="panel-icon">⌁</span></div><div class="chart-box"><canvas id="bloodPressureChart" aria-label="Systolic and diastolic blood pressure distributions"></canvas></div></article>
+          <article class="chart-panel"><div class="panel-heading"><div><h3>Lifestyle indicators</h3><p>Smoking, alcohol and physical activity</p></div><span class="panel-icon">◫</span></div><div class="chart-box"><canvas id="lifestyleChart" aria-label="Lifestyle indicator counts"></canvas></div></article>
+          <article class="chart-panel"><div class="panel-heading"><div><h3>Disease cases across categories</h3><p>Share of each group with cardio = 1 (%)</p></div><span class="panel-icon">⌁</span></div><div class="chart-box chart-box-tall"><canvas id="comparisonChart" aria-label="Share with cardio equal to one across data categories"></canvas></div><p class="chart-footnote">These are descriptive comparisons, not evidence of causation.</p></article>
+        </section>
+        {% endif %}
+        <footer class="page-footer"><span>CardioCare Analytics</span><span>Descriptive dataset summaries · not medical advice</span></footer>
+      </div>
+    </main>
+  </div>
+
+  {% if summary %}
+  <script id="analytics-data" type="application/json">{{ summary.charts|tojson }}</script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const data = JSON.parse(document.getElementById('analytics-data').textContent);
+      const colors = ['#78947e', '#a0b9a5', '#d5e2d5', '#587565', '#b9cbb9', '#e2ebe0'];
+      Chart.defaults.font.family = "'DM Sans', sans-serif";
+      Chart.defaults.color = '#849087';
+      const baseOptions = { responsive: true, maintainAspectRatio: false, plugins: { legend: { labels: { usePointStyle: true, boxWidth: 7, padding: 16, font: { size: 10 } } } } };
+      const barOptions = { ...baseOptions, plugins: { ...baseOptions.plugins, legend: { display: false } }, scales: { x: { grid: { display: false }, ticks: { font: { size: 9 }, maxRotation: 0 } }, y: { beginAtZero: true, grid: { color: '#edf0e9' }, ticks: { precision: 0, font: { size: 9 } } } } };
+      const makeBar = (id, source, color = '#8da796') => new Chart(document.getElementById(id), { type: 'bar', data: { labels: source.labels, datasets: [{ data: source.values, backgroundColor: color, borderRadius: 5, maxBarThickness: 36 }] }, options: barOptions });
+      new Chart(document.getElementById('diseaseChart'), { type: 'doughnut', data: { labels: data.disease.labels, datasets: [{ data: data.disease.values, backgroundColor: colors.slice(0, 2), borderWidth: 0, hoverOffset: 4 }] }, options: { ...baseOptions, cutout: '68%' } });
+      makeBar('ageChart', data.age);
+      new Chart(document.getElementById('genderChart'), { type: 'doughnut', data: { labels: data.gender.labels, datasets: [{ data: data.gender.values, backgroundColor: colors.slice(0, data.gender.labels.length), borderWidth: 0 }] }, options: { ...baseOptions, cutout: '68%' } });
+      makeBar('cholesterolChart', data.cholesterol, '#78947e');
+      makeBar('glucoseChart', data.glucose, '#a0b9a5');
+      new Chart(document.getElementById('bloodPressureChart'), { type: 'line', data: { labels: data.blood_pressure.labels, datasets: data.blood_pressure.series.map((series, index) => ({ label: series.label, data: series.values, borderColor: colors[index], backgroundColor: colors[index], pointRadius: 2, borderWidth: 2, tension: .25 })) }, options: { ...baseOptions, scales: { x: { grid: { display: false }, ticks: { font: { size: 8 }, maxTicksLimit: 8 } }, y: { beginAtZero: true, grid: { color: '#edf0e9' }, ticks: { precision: 0, font: { size: 9 } } } } } });
+      const lifestyle = data.lifestyle;
+      const lifestyleKeys = ['smoke', 'alco', 'active'];
+      const lifestyleLabels = lifestyleKeys.map(key => lifestyle[key].title);
+      const lifestyleOptions = [...new Set(lifestyleKeys.flatMap(key => lifestyle[key].labels))];
+      new Chart(document.getElementById('lifestyleChart'), { type: 'bar', data: { labels: lifestyleLabels, datasets: lifestyleOptions.map((label, index) => ({ label, data: lifestyleKeys.map(key => { const item = lifestyle[key]; const at = item.labels.indexOf(label); return at < 0 ? null : item.values[at]; }), backgroundColor: colors[index], borderRadius: 4 })) }, options: { ...baseOptions, scales: { x: { grid: { display: false }, ticks: { font: { size: 9 } } }, y: { beginAtZero: true, grid: { color: '#edf0e9' }, ticks: { precision: 0, font: { size: 9 } } } } } });
+      const comparisonKeys = Object.keys(data.comparisons);
+      const comparisonLabels = comparisonKeys.flatMap(key => data.comparisons[key].labels.map(label => `${data.comparisons[key].title}: ${label}`));
+      const comparisonValues = comparisonKeys.flatMap(key => data.comparisons[key].values);
+      new Chart(document.getElementById('comparisonChart'), { type: 'bar', data: { labels: comparisonLabels, datasets: [{ data: comparisonValues, backgroundColor: '#78947e', borderRadius: 4, maxBarThickness: 24 }] }, options: { ...barOptions, indexAxis: 'y', scales: { x: { beginAtZero: true, max: 100, grid: { color: '#edf0e9' }, ticks: { font: { size: 8 }, callback: value => `${value}%` } }, y: { grid: { display: false }, ticks: { font: { size: 8 } } } } } });
+    });
+  </script>
+  {% else %}
+  {% endif %}
+</body>
+</html>

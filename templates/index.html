@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#31483e">
+  <title>CardioCare · Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#dashboard" aria-label="CardioCare dashboard">
+        <span class="brand-mark"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 27S4 20 4 11.7A6.2 6.2 0 0 1 16 9.2a6.2 6.2 0 0 1 12 2.5C28 20 16 27 16 27Z"/><path d="M7.5 16h5l2-4 3.1 8 2.2-4h4.7"/></svg></span>
+        <span class="brand-copy"><strong>Cardio<span>Care</span></strong><small>HEALTH ANALYTICS</small></span>
+      </a>
+      <div class="nav-label">WORKSPACE</div>
+      <nav class="nav-list">
+        <a class="nav-link active" href="#dashboard"><span class="nav-icon">▦</span>Dashboard</a>
+        <a class="nav-link" href="{{ url_for('prediction') }}"><span class="nav-icon">✚</span>Prediction</a>
+        <a class="nav-link" href="{{ url_for('analytics') }}"><span class="nav-icon">⌁</span>Analytics</a>
+        <a class="nav-link" href="{{ url_for('model_performance') }}"><span class="nav-icon">◫</span>Model Performance</a>
+        <a class="nav-link" href="{{ url_for('about') }}"><span class="nav-icon">ⓘ</span>About</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="secure-badge"><span class="secure-icon">✓</span><div><strong>Privacy first</strong><small>Designed for secure care</small></div></div>
+        <div class="sidebar-foot">CARDIOCARE <span>•</span> PROJECT DASHBOARD</div>
+      </div>
+    </aside>
+
+    <main class="main" id="dashboard">
+      <header class="topbar">
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+        <div class="breadcrumb">Workspace <span>/</span> <strong>Dashboard</strong></div>
+        <div class="topbar-right"><span class="topbar-date" id="todayDate">Project overview</span><span class="profile-name">Workspace</span><div class="avatar" aria-label="CardioCare profile">CC</div></div>
+      </header>
+
+      <div class="content">
+        <section class="page-heading">
+          <div><div class="eyebrow"><span class="eyebrow-line"></span> CARDIOVASCULAR INSIGHTS</div><h1>Welcome to your dashboard</h1><p>Your workspace for cardiovascular health analytics.</p></div>
+          <div class="date-chip"><span>◷</span> Project snapshot</div>
+        </section>
+
+        <section class="stats-grid" aria-label="Project statistics">
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon records">▤</span><span class="stat-tag neutral">Awaiting data</span></div><p class="stat-label">Dataset records</p><div class="stat-value">—</div><p class="stat-foot">Connect a dataset to display records</p></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon models">⟡</span><span class="stat-tag neutral">Configured</span></div><p class="stat-label">ML models</p><div class="stat-value">—</div><p class="stat-foot">Model inventory not yet connected</p></article>
+          <article class="stat-card"><div class="stat-top"><span class="stat-icon selected">⌘</span><span class="stat-tag blue">Model file found</span></div><p class="stat-label">Selected model</p><div class="stat-value model-name">Cardio model</div><p class="stat-foot">Existing project model · details pending</p></article>
+        </section>
+
+        <section class="welcome-card" id="about">
+          <div class="welcome-copy"><div class="welcome-kicker"><span class="sparkle">✦</span> YOUR CARDIOVASCULAR WORKSPACE</div><h2>Welcome to CardioCare</h2><p>A clearer view of your cardiovascular analytics starts here. Your dashboard is ready to connect with verified project data and model results.</p><a href="#analytics" class="text-link">Explore analytics <span>→</span></a></div>
+          <div class="welcome-art" aria-hidden="true"><div class="art-orbit orbit-one"></div><div class="art-orbit orbit-two"></div><div class="art-heart">♡</div><div class="pulse-line"></div><span class="art-dot dot-a"></span><span class="art-dot dot-b"></span></div>
+          <span class="welcome-glow"></span>
+        </section>
+
+        <section class="analytics-heading" id="analytics"><div><div class="eyebrow"><span class="eyebrow-line"></span> DATA EXPLORER</div><h2>Cardiovascular analytics</h2><p>Visual summaries will appear here when project data is connected.</p></div><span class="placeholder-pill"><span></span> Placeholder visuals</span></section>
+
+        <section class="charts-grid" aria-label="Cardiovascular analytics charts">
+          <article class="chart-card trend-card"><div class="chart-head"><div><h3>Health indicators</h3><p>Illustrative trend · no project data connected</p></div><button class="more-button" aria-label="More options" title="More options">···</button></div>
+            <div class="chart-legend"><span><i class="legend-dot violet"></i>Blood pressure</span><span><i class="legend-dot cyan"></i>Heart rate</span></div>
+            <div class="line-chart" role="img" aria-label="Placeholder line chart for health indicators">
+              <div class="y-labels"><span>100</span><span>75</span><span>50</span><span>25</span></div><div class="plot"><div class="gridline g1"></div><div class="gridline g2"></div><div class="gridline g3"></div><div class="gridline g4"></div>
+                <svg viewBox="0 0 620 190" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="fillV" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#77937d" stop-opacity=".18"/><stop offset="1" stop-color="#77937d" stop-opacity="0"/></linearGradient></defs><path class="area" d="M0 127 C35 120 45 98 82 108 S132 136 164 102 210 79 246 88 290 113 328 78 370 61 410 78 448 104 492 65 545 54 578 43 604 51 620 36 L620 190 L0 190Z"/><path class="line violet-line" d="M0 127 C35 120 45 98 82 108 S132 136 164 102 210 79 246 88 290 113 328 78 370 61 410 78 448 104 492 65 545 54 578 43 604 51 620 36"/><path class="line cyan-line" d="M0 150 C40 144 52 128 88 139 S132 155 168 131 216 118 250 125 292 139 332 115 372 105 412 120 455 128 494 104 545 96 582 87 603 91 620 78"/></svg>
+                <div class="x-labels"><span>Wk 01</span><span>Wk 02</span><span>Wk 03</span><span>Wk 04</span><span>Wk 05</span><span>Wk 06</span><span>Wk 07</span></div></div></div>
+            <div class="chart-note"><span>ⓘ</span> Illustrative only — replace with verified data.</div>
+          </article>
+          <article class="chart-card distribution-card"><div class="chart-head"><div><h3>Risk distribution</h3><p>Dataset breakdown · not available yet</p></div><button class="more-button" aria-label="More options" title="More options">···</button></div>
+            <div class="donut-wrap"><div class="donut"><div class="donut-center"><strong>—</strong><span>records</span></div></div><div class="donut-legend"><div><i class="legend-dot violet"></i><span>Higher risk</span><b>—</b></div><div><i class="legend-dot blue"></i><span>Moderate risk</span><b>—</b></div><div><i class="legend-dot pale"></i><span>Lower risk</span><b>—</b></div></div></div>
+            <div class="chart-note"><span>ⓘ</span> No risk categories calculated.</div>
+          </article>
+        </section>
+        <footer class="page-footer"><span>CardioCare Analytics</span><span>Informational dashboard · not a diagnostic tool</span></footer>
+      </div>
+    </main>
+  </div>
+</body>
+</html>
